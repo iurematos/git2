@@ -1,0 +1,69 @@
+exemplo de utilização do Medusa para ataque de brute force passo a passo.
+
+Para explorar o Metasploitable 2 com o Medusa no Kali Linux, você realizará um ataque de força bruta para descobrir credenciais de autenticação em serviços de rede vulneráveis, como o FTP ou SSH. 
+
+Aviso de segurança: Este guia é apenas para fins educacionais. O Metasploitable 2 é uma máquina virtual intencionalmente vulnerável, projetada para fins de treinamento em testes de penetração. A tentativa de executar estes passos contra qualquer sistema que não seja seu próprio ou um sistema para o qual você tenha permissão expressa é ilegal. 
+
+Pré-requisitos
+
+Instale o ambiente virtual: Baixe e configure o Metasploitable 2 e o Kali Linux em uma plataforma de virtualização como o VirtualBox ou VMware.
+
+Configure a rede: Defina ambos, Kali Linux e Metasploitable 2, para estarem na mesma rede interna ou NAT para que possam se comunicar.
+
+Obtenha o endereço IP: Faça login no Metasploitable 2 (credenciais padrão: msfadmin:msfadmin) e execute ifconfig para descobrir o endereço IP da máquina. 
+
+Passo 1: Enumeração com Nmap
+
+Primeiro, use o Nmap no seu Kali Linux para identificar os serviços em execução no Metasploitable 2. Isso ajudará a determinar quais serviços são potenciais alvos para o ataque de força bruta. 
+
+Abra um terminal no Kali Linux.
+
+Execute o seguinte comando, substituindo <IP-do-Metasploitable> pelo endereço IP da máquina alvo:
+
+sh
+
+nmap -sV -p- <IP-do-Metasploitable> 
+
+-sV: Tenta determinar as versões dos serviços em execução.
+
+-p-: Verifica todas as 65535 portas TCP.
+
+Analise a saída do Nmap para encontrar serviços como FTP (porta 21), SSH (porta 22) ou Telnet (porta 23), que são alvos comuns de ataques de força bruta. 
+
+Passo 2: Crie ou selecione uma wordlist
+
+Para o ataque de força bruta, você precisará de uma wordlist. O Kali Linux vem com várias wordlists no diretório /usr/share/wordlists. A wordlist rockyou.txt é popular e pode ser descompactada com gunzip. Você também pode criar uma wordlist personalizada, se necessário. 
+
+sh
+
+# Para descompactar a rockyou.txt sudo gunzip /usr/share/wordlists/rockyou.txt.gz
+
+Passo 3: Ataque de força bruta com Medusa
+Use o Medusa para tentar adivinhar as credenciais do serviço que você encontrou com o Nmap. 
+Exemplo 1: Ataque de força bruta no FTP (porta 21)
+O Metasploitable 2 tem um serviço de FTP vulnerável. As credenciais padrão são msfadmin:msfadmin. O Medusa pode ser usado para descobrir isso. 
+Execute o seguinte comando no terminal do Kali Linux, substituindo <IP-do-Metasploitable> e <caminho-para-sua-wordlist> pelos valores corretos:
+sh
+medusa -h <IP-do-Metasploitable> -u msfadmin -P <caminho-para-sua-wordlist> -M ftp
+-h: Especifica o host alvo.
+-u: Define o nome de usuário a ser testado.
+-P: Aponta para o arquivo de wordlist de senhas.
+-M: Especifica o módulo (protocolo) a ser usado.
+Se o ataque for bem-sucedido, o Medusa exibirá as credenciais de login encontradas na saída. 
+Exemplo 2: Ataque de força bruta no SSH (porta 22)
+Da mesma forma, você pode atacar o serviço SSH.
+Execute o seguinte comando, ajustando a wordlist e o nome de usuário se necessário:
+sh
+medusa -h <IP-do-Metasploitable> -u msfadmin -P <caminho-para-sua-wordlist> -M ssh
+O Medusa tentará diferentes combinações até encontrar a correta. 
+Passo 4: Acessando o sistema
+Depois de obter as credenciais, você pode usar o cliente apropriado (por exemplo, ftp ou ssh) para acessar o Metasploitable 2.
+sh
+# Para acessar via FTP
+ftp <IP-do-Metasploitable>
+
+# Para acessar via SSH
+ssh msfadmin@<IP-do-Metasploitable>
+Conclusão
+Ao seguir esses passos, você pode praticar o uso do Medusa para realizar um ataque de força bruta contra serviços vulneráveis no Metasploitable 2. Este processo é uma parte fundamental do aprendizado de testes de penetração e destaca a importância de usar senhas fortes. 
+
